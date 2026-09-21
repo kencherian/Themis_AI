@@ -1,0 +1,8 @@
+{
+  "name": "Remix Harvey Litigation",
+  "description": "An elegant, responsive landing page for Harvey Litigation, showcasing end-to-end legal AI agents for case assessment, discovery, analysis, drafting, and trial preparation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
