@@ -1,0 +1,8 @@
+{
+  "name": "Remix edit Co-Associate Chatbot",
+  "description": "High-end legal tech AI assistant and adversarial hearing simulator for litigators.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
