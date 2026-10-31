@@ -1,3 +1,4 @@
+import LoginPage from './Login';
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   ChevronDown, 
@@ -77,28 +78,27 @@ export const SOLUTIONS_DATA: SolutionModule[] = [
     tag: "Module 1",
     title: "Precedent Analysis & Outcome Prediction",
     desc: "Input text case & generate likely outcome with relevant precedents.",
-    link: "http://localhost:5174"
+    link: "http://localhost:3001"
   },
   {
     id: "Module 2",
     tag: "Module 2",
     title: "Document Analyzer",
     desc: "Ingest 500+ pages of mixed bundles, auto-build editable fact matrices, and pinpoint multi-file conflicts.",
-    link: "http://localhost:3001"
+    link: "http://localhost:1025"
   },
   {
     id: "Module 3",
     tag: "Module 3",
     title: "AI Chatbot",
     desc: "Simulate adversarial opposing counsel, uncover evidentiary gaps, and auto-generate line-by-line cross-exam questions.",
-    link: "http://localhost:5000"
+    link: "http://localhost:1026"
   }
 ];
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<'home' | 'product'>('home');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [userName, setUserName] = useState('Counsel');
   const [userEmail, setUserEmail] = useState('counsel@themis.ai');
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
   const [isBannerVisible, setIsBannerVisible] = useState(true);
@@ -108,29 +108,23 @@ export default function App() {
   const [isSolutionsOpen, setIsSolutionsOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeMobileAccordion, setActiveMobileAccordion] = useState<string | null>(null);
-  const [activeMobileModuleId, setActiveMobileModuleId] = useState<string | null>(null);
 
   const headerRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
   // Microservice Routing Handlers
   const openPrecedentAnalysis = () => {
-    window.open('http://localhost:5174', '_blank');
+    window.open('http://localhost:3001', '_blank');
   };
 
   const openChatbot = () => {
-    window.open('http://localhost:5000', '_blank');
+    window.open('http://localhost:1026', '_blank');
   };
 
   const openDocAnalyzer = () => {
     window.open('http://localhost:3001', '_blank');
-  };
-
-  const handleLoginSuccess = (email: string) => {
-    setUserEmail(email);
-    setIsAuthenticated(true);
-    setIsLoginModalOpen(false);
-    setCurrentPage('home');
   };
 
   // Hover delay triggers
@@ -168,7 +162,6 @@ export default function App() {
       if (event.key === 'Escape') {
         setIsSolutionsOpen(false);
         setIsMobileMenuOpen(false);
-        setIsLoginModalOpen(false);
         setIsAccountMenuOpen(false);
       }
     };
@@ -209,6 +202,18 @@ export default function App() {
       description: 'Simulate adversarial opposing counsel, uncover evidentiary gaps, and auto-generate line-by-line cross-exam questions.'
     }
   ];
+
+  if (!isLoggedIn) {
+    return (
+      <LoginPage 
+        onLogin={(data) => {
+          setUserName(data.name);
+          setUserEmail(data.email);
+          setIsLoggedIn(true);
+        }} 
+      />
+    );
+  }
 
   return (
     <div id="themis-root" className="min-h-screen bg-[#F9F8F6] font-sans text-[#0B0B0C] selection:bg-black selection:text-white overflow-x-hidden">
@@ -306,68 +311,58 @@ export default function App() {
 
             {/* Action Buttons */}
             <div className="flex items-center gap-3">
-              {!isAuthenticated ? (
+              <div className="relative hidden sm:block">
                 <button 
-                  id="login-btn" 
-                  onClick={() => setIsLoginModalOpen(true)}
-                  className="hidden sm:flex items-center gap-1 text-[13px] font-medium px-4 py-2 hover:bg-black/5 rounded-full transition-colors cursor-pointer text-zinc-500 hover:text-black tracking-wider uppercase"
+                  id="account-btn" 
+                  onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
+                  className="flex items-center gap-2 text-[13px] font-medium px-4 py-2 bg-[#111112] text-white rounded-full hover:bg-zinc-800 transition-all cursor-pointer shadow-xs tracking-wider uppercase"
                 >
-                  Login <ChevronDown size={12} />
+                  <div className="w-5 h-5 rounded-full bg-emerald-500 text-black font-bold flex items-center justify-center text-[10px]">
+                    {userEmail ? userEmail[0].toUpperCase() : 'A'}
+                  </div>
+                  <span>Account</span>
+                  <ChevronDown size={12} className={`transition-transform duration-200 ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
                 </button>
-              ) : (
-                <div className="relative hidden sm:block">
-                  <button 
-                    id="account-btn" 
-                    onClick={() => setIsAccountMenuOpen(!isAccountMenuOpen)}
-                    className="flex items-center gap-2 text-[13px] font-medium px-4 py-2 bg-[#111112] text-white rounded-full hover:bg-zinc-800 transition-all cursor-pointer shadow-xs tracking-wider uppercase"
-                  >
-                    <div className="w-5 h-5 rounded-full bg-emerald-500 text-black font-bold flex items-center justify-center text-[10px]">
-                      {userEmail ? userEmail[0].toUpperCase() : 'A'}
-                    </div>
-                    <span>Account</span>
-                    <ChevronDown size={12} className={`transition-transform duration-200 ${isAccountMenuOpen ? 'rotate-180' : ''}`} />
-                  </button>
 
-                  <AnimatePresence>
-                    {isAccountMenuOpen && (
-                      <motion.div 
-                        initial={{ opacity: 0, y: 5, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: 5, scale: 0.98 }}
-                        transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-64 bg-[#111112] border border-white/10 rounded-2xl p-4 shadow-2xl text-white z-50 font-sans"
-                      >
-                        <div className="flex items-center gap-3 pb-3 mb-3 border-b border-white/10">
-                          <div className="w-8 h-8 rounded-full bg-emerald-500 text-black font-serif font-bold flex items-center justify-center text-sm shrink-0">
-                            {userEmail ? userEmail[0].toUpperCase() : 'A'}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider">Signed in as</p>
-                            <p className="text-xs font-medium text-white truncate">{userEmail}</p>
-                          </div>
+                <AnimatePresence>
+                  {isAccountMenuOpen && (
+                    <motion.div 
+                      initial={{ opacity: 0, y: 5, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 5, scale: 0.98 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 mt-2 w-64 bg-[#111112] border border-white/10 rounded-2xl p-4 shadow-2xl text-white z-50 font-sans"
+                    >
+                      <div className="flex items-center gap-3 pb-3 mb-3 border-b border-white/10">
+                        <div className="w-8 h-8 rounded-full bg-emerald-500 text-black font-serif font-bold flex items-center justify-center text-sm shrink-0">
+                          {userName ? userName[0].toUpperCase() : 'A'}
                         </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] text-zinc-400 font-mono uppercase tracking-wider truncate">{userName}</p>
+                          <p className="text-xs font-medium text-white truncate">{userEmail}</p>
+                        </div>
+                      </div>
 
-                        <div className="space-y-1">
-                          <div className="px-2.5 py-1.5 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg font-mono flex items-center gap-1.5">
-                            <ShieldCheck size={12} />
-                            <span>Enterprise License Active</span>
-                          </div>
-                          <button
-                            onClick={() => {
-                              setIsAuthenticated(false);
-                              setIsAccountMenuOpen(false);
-                            }}
-                            className="w-full text-left px-2.5 py-2 text-xs font-medium text-red-400 hover:bg-white/5 rounded-xl transition-colors cursor-pointer flex items-center gap-2 mt-2"
-                          >
-                            <LogOut size={14} />
-                            Sign Out
-                          </button>
+                      <div className="space-y-1">
+                        <div className="px-2.5 py-1.5 text-[10px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-lg font-mono flex items-center gap-1.5">
+                          <ShieldCheck size={12} />
+                          <span>Enterprise License Active</span>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              )}
+                        <button
+                          onClick={() => {
+                            setIsLoggedIn(false); 
+                            setIsAccountMenuOpen(false);
+                          }}
+                          className="w-full text-left px-2.5 py-2 text-xs font-medium text-red-400 hover:bg-white/5 rounded-xl transition-colors cursor-pointer flex items-center gap-2 mt-2"
+                        >
+                          <LogOut size={14} />
+                          Sign Out
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
               
               <button 
                 id="demo-btn-header" 
@@ -648,33 +643,33 @@ export default function App() {
                           </div>
                         </div>
 
-{/* Quick Workflows Routing */}
-<div className="md:col-span-4 bg-[#F9F8F6] border-l border-black/5 p-4 flex flex-col gap-2 justify-center shrink-0">
-  <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1 font-bold">
-    Quick Workflows
-  </span>
-  {[
-    { label: 'Analyze Case Files', active: true, action: openDocAnalyzer },
-    { label: 'Extract Precedents', active: false, action: openPrecedentAnalysis },
-    { label: 'Draft Summary', active: false, action: openChatbot },
-    { label: 'Chat with AI', active: false, action: openChatbot }
-  ].map((item) => (
-    <button 
-      key={item.label}
-      onClick={item.action} 
-      className={`text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer font-sans flex items-center justify-between group ${
-        item.active 
-          ? 'bg-[#0B0B0C] text-white border-[#0B0B0C] font-medium shadow-sm' 
-          : 'bg-white text-zinc-700 border-black/5 hover:bg-zinc-100 hover:border-black/10'
-      }`}
-    >
-      <span>{item.label}</span>
-      <span className={`text-[10px] ${item.active ? 'text-zinc-400' : 'text-zinc-400 group-hover:text-black'}`}>
-        →
-      </span>
-    </button>
-  ))}
-</div>
+                        {/* Quick Workflows Routing */}
+                        <div className="md:col-span-4 bg-[#F9F8F6] border-l border-black/5 p-4 flex flex-col gap-2 justify-center shrink-0">
+                          <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 mb-1 font-bold">
+                            Quick Workflows
+                          </span>
+                          {[
+                            { label: 'Analyze Case Files', active: true, action: openDocAnalyzer },
+                            { label: 'Extract Precedents', active: false, action: openPrecedentAnalysis },
+                            { label: 'Draft Summary', active: false, action: openChatbot },
+                            { label: 'Chat with AI', active: false, action: openChatbot }
+                          ].map((item) => (
+                            <button 
+                              key={item.label}
+                              onClick={item.action} 
+                              className={`text-left text-xs px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer font-sans flex items-center justify-between group ${
+                                item.active 
+                                  ? 'bg-[#0B0B0C] text-white border-[#0B0B0C] font-medium shadow-sm' 
+                                  : 'bg-white text-zinc-700 border-black/5 hover:bg-zinc-100 hover:border-black/10'
+                              }`}
+                            >
+                              <span>{item.label}</span>
+                              <span className={`text-[10px] ${item.active ? 'text-zinc-400' : 'text-zinc-400 group-hover:text-black'}`}>
+                                →
+                              </span>
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -816,151 +811,7 @@ export default function App() {
           </div>
         </footer>
       )}
-
-      {/* LOGIN MODAL */}
-      <LoginModal 
-        isOpen={isLoginModalOpen} 
-        onClose={() => setIsLoginModalOpen(false)} 
-        onLoginSuccess={handleLoginSuccess} 
-      />
     </div>
-  );
-}
-
-// --- LOGIN MODAL ---
-
-interface LoginModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onLoginSuccess: (email: string) => void;
-}
-
-function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginModalProps) {
-  const [email, setEmail] = useState('counsel@themis.ai');
-  const [password, setPassword] = useState('••••••••••••');
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
-
-  if (!isOpen) return null;
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) {
-      setError('Please enter your work email');
-      return;
-    }
-    setError('');
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      onLoginSuccess(email);
-    }, 850);
-  };
-
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center p-4">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-black/80 backdrop-blur-sm cursor-pointer"
-          />
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="relative w-full max-w-md bg-[#111112] border border-white/10 rounded-2xl p-8 text-white shadow-2xl z-10 font-sans"
-          >
-            <button
-              onClick={onClose}
-              className="absolute top-5 right-5 text-zinc-400 hover:text-white transition-colors cursor-pointer p-1 rounded-lg hover:bg-white/5"
-            >
-              <X size={20} />
-            </button>
-
-            <div className="mb-8 text-center space-y-2">
-              <div className="w-12 h-12 bg-white/5 border border-white/10 rounded-2xl mx-auto flex items-center justify-center font-serif text-2xl font-bold mb-3 text-white">
-                T
-              </div>
-              <h3 className="text-2xl font-serif font-bold tracking-tight text-white">
-                Sign in to Themis
-              </h3>
-              <p className="text-xs text-zinc-400 leading-relaxed max-w-xs mx-auto">
-                Access your law firm's encrypted workspace and litigation intelligence modules.
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {error && (
-                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-400 text-xs font-medium text-center">
-                  {error}
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <label className="text-[11px] font-medium text-zinc-300 uppercase tracking-wider font-mono block">
-                  Work Email
-                </label>
-                <div className="relative">
-                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="counsel@firm.com"
-                    className="w-full bg-[#18181A] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-hidden focus:border-white/30 font-sans"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center">
-                  <label className="text-[11px] font-medium text-zinc-300 uppercase tracking-wider font-mono block">
-                    Password
-                  </label>
-                  <a href="#" onClick={(e) => e.preventDefault()} className="text-[11px] text-zinc-400 hover:text-white transition-colors">
-                    Forgot password?
-                  </a>
-                </div>
-                <div className="relative">
-                  <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500" />
-                  <input
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••••••"
-                    className="w-full bg-[#18181A] border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-hidden focus:border-white/30 font-sans"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full bg-white text-black font-medium text-sm py-3.5 rounded-xl hover:bg-zinc-200 transition-all active:scale-[0.98] cursor-pointer flex items-center justify-center gap-2 mt-2 font-sans uppercase tracking-wider"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 size={16} className="animate-spin text-black" />
-                    <span>Signing in...</span>
-                  </>
-                ) : (
-                  <span>Sign In</span>
-                )}
-              </button>
-            </form>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
   );
 }
 
