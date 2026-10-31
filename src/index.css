@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: 'EB Garamond', Georgia, serif;
+    --font-display: 'Cinzel', serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #000000;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Custom subtle grayscale scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #ffffff;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d4d4d4;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #000000;
+  }
+}
+
+.font-serif-legal {
+  font-family: 'EB Garamond', Georgia, serif;
+}
+
+.font-display-legal {
+  font-family: 'Cinzel', serif;
+}
+
+.font-mono-legal {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Interactive Scale of Justice Squircle Button Styles */
+.scale-justice-squircle {
+  background-color: #1e1e1e;
+  border-radius: 14px;
+  border: 1px solid #383838;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scale-justice-squircle:hover {
+  background-color: #282828;
+  border-color: #666666;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+}
+
+.scale-justice-squircle:active {
+  background-color: #141414;
+  border-color: #444444;
+  transform: scale(0.95);
+}
+

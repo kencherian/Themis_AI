@@ -1,0 +1,6 @@
+{
+  "name": "Indian Legal Document Analyzer",
+  "description": "Harvey AI-inspired Indian legal document workspace featuring classification, IPC/BNS statutory validation, multi-document case timeline linking, source grounding, and drafting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
