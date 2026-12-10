@@ -6,7 +6,7 @@
 
 ## Architecture & Repository Structure
 
-The repository comprises three standalone yet complementary web applications:
+The repository contains three standalone yet complementary web applications:
 
 ```text
 themis_ai/
